@@ -1,8 +1,7 @@
 plugins {
-	id 'fabric-loom' version "1.3-SNAPSHOT" // To use chocoloom, change the version to a commit hash
-	id 'legacy-looming' version '1.3-SNAPSHOT'
-	id 'com.modrinth.minotaur' version "2.+"
-	id 'maven-publish'
+	id "fabric-loom" version "${loom_version}"
+	id "legacy-looming" version "${loom_version}" // Version must be the same as fabric-loom's
+	id "maven-publish"
 }
 
 version = project.mod_version
@@ -12,35 +11,72 @@ base {
 	archivesName = project.archives_base_name
 }
 
+repositories {
+	// Add repositories to retrieve artifacts from in here.
+	// You should only use this when depending on other mods because
+	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
+	// for more information about repositories.
+}
+
+loom {
+	// Only needed for versions not available from vanilla launcher by default.
+	// customMinecraftManifest.set("https://meta.legacyfabric.net/v2/manifest/${minecraft_version}")
+
+	// Required by 1.7.x
+	// runs {
+	// 	client {
+	// 		programArgs "--userProperties", "{}"
+	// 	}
+	// }
+}
+
+legacyLooming {
+	// 	The generation of intermediary to use, default is 1.
+	// 	legacy.yarn() will automatically point at the variant for the set intermediary generation.
+	// 	However do not forget to set the right build number of legacy yarn as they are different per variant.
+	//	intermediaryVersion = 2
+
+	// 	Wether to use Legacy Fabric intermediaries or Upstream/Official FabricMC ones.
+	//	Default to true: use Legacy Fabric intermediaries.
+	// 	If setting to false, don't forget to also set intermediaryVersion to generation 2.
+	//	useLFIntermediary.set(false)
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.legacyfabric:yarn:${project.yarn_mappings}:v2"
+	mappings(legacy.yarn(project.minecraft_version, project.yarn_build))
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	modImplementation(include(legacy.apiModule("legacy-fabric-api-base", project.fabric_version)))
-	modImplementation(include(legacy.apiModule("legacy-fabric-api-base-common", project.fabric_version)))
-	modImplementation(include(legacy.apiModule("legacy-fabric-keybindings-api-v1-common", project.fabric_version)))
-	modImplementation(include(legacy.apiModule("legacy-fabric-lifecycle-events-v1", project.fabric_version)))
-	modImplementation(include(legacy.apiModule("legacy-fabric-lifecycle-events-v1-common", project.fabric_version)))
-	modImplementation(include(legacy.apiModule("legacy-fabric-logger-api-v1", project.fabric_version)))
-	modImplementation(include(legacy.apiModule("legacy-fabric-resource-loader-v1", project.fabric_version)))
-	modImplementation(include(legacy.apiModule("legacy-fabric-resource-loader-v1-common", project.fabric_version)))
+	// Legacy Fabric API provides hooks for events, item registration, and more. As most mods will need this, it's included by default.
+	// If you know for a fact you don't, it's not required and can be safely removed.
+	// As of September 2025, available only for intermediary generation 1.
+	// Check availability for your MC version at https://legacyfabric.net/usage.html
+	modImplementation "net.legacyfabric.legacy-fabric-api:legacy-fabric-api:${project.fabric_version}"
+	// If you use LFAPI with MC 1.3.2, 1.4.7 or 1.5.2, uncomment the next line
+	// implementation('com.google.code.gson:gson:2.8.9')
+
+	// You can retrieve a specific api module using this notation.
+	// modImplementation(legacy.apiModule("legacy-fabric-item-groups-v1", project.fabric_version))
 }
 
 processResources {
 	inputs.property "version", project.version
 
 	filesMatching("fabric.mod.json") {
-		expand "version": project.version
+		expand "version": inputs.properties.version
 	}
 }
 
-// ensure that the encoding is set to UTF-8, no matter what the system default is
-// this fixes some edge cases with special characters not displaying correctly
-// see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
 tasks.withType(JavaCompile).configureEach {
+	// Ensure that the encoding is set to UTF-8, no matter what the system default is
+	// this fixes some edge cases with special characters not displaying correctly
+	// see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
 	it.options.encoding = "UTF-8"
-	if (JavaVersion.current().isJava9Compatible()) it.options.release = 8
+
+	if (JavaVersion.current().isJava9Compatible()) {
+		it.options.release = 8
+	}
 }
 
 java {
@@ -54,49 +90,27 @@ java {
 }
 
 jar {
+	inputs.property "archivesName", project.base.archivesName
+
 	from("LICENSE") {
-		rename { "${it}_${project.base.archivesName.get()}" }
+		rename { "${it}_${inputs.properties.archivesName}"}
 	}
 }
 
 // configure the maven publication
 publishing {
 	publications {
-		mavenJava(MavenPublication) {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
 			from components.java
 		}
 	}
 
-	// select the repositories you want to publish to
+	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
 	repositories {
-		if (project.hasProperty('legacy_fabric_maven_publish_token')) {
-			maven {
-				url 'https://maven.legacyfabric.net/'
-				credentials {
-					username 'BobTheBuildSlave'
-					password project.getProperty('legacy_fabric_maven_publish_token')
-				}
-			}
-		} else {
-			maven {
-				maven {
-					name 'Repsy'
-					credentials(PasswordCredentials)
-					url 'https://repsy.io/mvn/enderzombi102/mc'
-				}
-			}
-		}
+		// Add repositories to publish to here.
+		// Notice: This block does NOT have the same function as the block in the top level.
+		// The repositories here will be used for publishing your artifact, not for
+		// retrieving dependencies.
 	}
-}
-
-modrinth {
-	token = project.hasProperty('modrinth_token') ? project.getProperty("modrinth_token") : ""
-	projectId = 'XzTYkVLx'
-	versionNumber = project.version // You don't need to set this manually. Will fail if Modrinth has this version already
-	versionName = "Legacy Mod Menu $project.version"
-	versionType = 'release' // This is the default
-	uploadFile = remapJar // With Fabric Loom or Architectury Loom, this MUST be set to `remapJar` instead of `jar`!
-	gameVersions = [project.minecraft_version] // Must be an array, even with only one version
-	loaders = ['fabric'] // Must also be an array - no need to specify this if you're using Fabric Loom or ForgeGradle
-	dependencies = []
 }

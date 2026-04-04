@@ -1,11 +1,22 @@
 {
   "schemaVersion": 1,
   "id": "modmenu",
-  "name": "Mod Menu",
   "version": "${version}",
-  "environment": "client",
+  "name": "Mod Menu",
+  "description": "Adds a mod menu to view the list of mods you have installed.",
+  "authors": [
+    "Prospector",
+    "TerraformersMC",
+    "ENDERZOMBI102"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/modmenu",
+    "sources": "https://github.com/TerraformersMC/ModMenu",
+    "issues": "https://github.com/TerraformersMC/ModMenu/issues"
+  },
   "license": "MIT",
   "icon": "assets/modmenu/icons/icon.png",
+  "environment": "client",
   "entrypoints": {
     "client": [
       "io.github.prospector.modmenu.ModMenu"
@@ -14,39 +25,13 @@
       "io.github.prospector.modmenu.ModMenuModMenuCompat"
     ]
   },
-  "contact": {
-    "homepage": "https://modrinth.com/mod/modmenu",
-    "sources": "https://github.com/TerraformersMC/ModMenu",
-    "issues": "https://github.com/TerraformersMC/ModMenu/issues"
-  },
-  "authors": [
-    "Prospector",
-    "TerraformersMC",
-    "ENDERZOMBI102"
-  ],
-  "contributors": [
-    "Daniel She",
-    "Draylar",
-    "Mordna",
-    "Madis0",
-    "Yanis48",
-    "Boundarybreaker",
-    "fewizz",
-    "XuyuEre",
-    "geniiii",
-    "thiagokenis",
-    "Juuxel",
-    "InsomniaKitten",
-    "modmuss50",
-    "Patbox",
-    "Lykrast",
-    "Pyrofab",
-    "UpcraftLP",
-    "swordglowsblue",
-    "HowardZHY"
-  ],
-  "description": "Adds a mod menu to view the list of mods you have installed.",
   "mixins": [
     "mixins.modmenu.json"
-  ]
+  ],
+  "depends": {
+    "fabricloader": "*",
+    "minecraft": "~1.8.9"
+  },
+  "suggests": {
+  }
 }

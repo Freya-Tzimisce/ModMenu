@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(TitleScreen.class)
-public class MixinTitleScreen extends Screen {
+public class TitleScreenMixin extends Screen {
 	@ModifyArg(
 		method = "init",
 		at = @At(

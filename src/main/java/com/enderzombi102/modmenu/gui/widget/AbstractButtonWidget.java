@@ -41,17 +41,17 @@ public class AbstractButtonWidget extends ButtonWidget {
 		if ( this.visible ) {
 			TextRenderer textRenderer = client.textRenderer;
 			client.getTextureManager().bindTexture( WIDGETS_LOCATION );
-			GlStateManager.color4f( 1.0F, 1.0F, 1.0F, 1.0F );
+			GlStateManager.color( 1.0F, 1.0F, 1.0F, 1.0F );
 
 			this.hovered = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
 
 			int yOffset = this.getYImage( this.hovered );
 			GlStateManager.enableBlend();
-			GlStateManager.method_12288( GlStateManager.class_2870.field_13525, GlStateManager.class_2866.field_13480, GlStateManager.class_2870.field_13518, GlStateManager.class_2866.field_13484 );
-			GlStateManager.method_12287( GlStateManager.class_2870.field_13525, GlStateManager.class_2866.field_13480 );
+			GlStateManager.method_12288( GlStateManager.class_2870.SRC_ALPHA, GlStateManager.class_2866.ONE_MINUS_SRC_ALPHA, GlStateManager.class_2870.ONE, GlStateManager.class_2866.ZERO );
+			GlStateManager.method_12287( GlStateManager.class_2870.SRC_ALPHA, GlStateManager.class_2866.ONE_MINUS_SRC_ALPHA );
 			this.drawTexture( this.x, this.y, 0, 46 + yOffset * 20, this.width / 2, this.height );
 			this.drawTexture( this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + yOffset * 20, this.width / 2, this.height );
-			this.renderBg( client, mouseX, mouseY );
+			this.mouseDragged( client, mouseX, mouseY );
 
 			int color = 16777215;
 			if ( !this.active )

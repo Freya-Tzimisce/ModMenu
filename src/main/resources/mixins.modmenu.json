@@ -1,12 +1,15 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "com.enderzombi102.modmenu.mixin",
   "compatibilityLevel": "JAVA_8",
+  "mixins": [
+  ],
   "client": [
-	  "MixinTitleScreen",
-      "ButtonWidgetMixin",
-      "ScreenMixin",
-      "TextRendererAccessor"
+    "ButtonWidgetMixin",
+    "ScreenMixin",
+    "TextRendererAccessor",
+    "TitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

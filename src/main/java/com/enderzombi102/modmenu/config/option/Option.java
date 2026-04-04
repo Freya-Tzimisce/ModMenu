@@ -1,7 +1,7 @@
 package com.enderzombi102.modmenu.config.option;
 
 import com.enderzombi102.modmenu.gui.widget.AbstractButtonWidget;
-import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;

@@ -8,7 +8,7 @@ import com.enderzombi102.modmenu.gui.widget.CyclingButtonWidget.TooltipFactory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
